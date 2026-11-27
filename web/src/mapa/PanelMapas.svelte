@@ -1,0 +1,142 @@
+<script lang="ts">
+  import type { GeoJSON } from "geojson";
+  import type { LngLatBounds } from "maplibre-gl";
+  import type { Ano, ResultadosMunicipio } from "./datosElecciones";
+  import type { sumarVotosPorPartido } from "./totalesCatalunya";
+  import MapaMunicipal from "./MapaMunicipal.svelte";
+  import BarrasCatalunya from "./BarrasCatalunya.svelte";
+
+  type LadoMapa = "izquierdo" | "derecho";
+  type Totales = ReturnType<typeof sumarVotosPorPartido>;
+
+  let {
+    datosMapa,
+    seleccionAno,
+    modoVox,
+    municipioBuscado,
+    tramoVoxActivo,
+    consultarResultados,
+    totales2023,
+    totales2026,
+  }: {
+    datosMapa: GeoJSON;
+    seleccionAno: Ano | "comparar";
+    modoVox: boolean;
+    municipioBuscado: { codigo: string; limites: LngLatBounds } | null;
+    tramoVoxActivo: number | null;
+    consultarResultados: (codigo: string) => {
+      datos2023?: ResultadosMunicipio;
+      datos2026?: ResultadosMunicipio;
+      sinRecuento2026: boolean;
+    };
+    totales2023: Totales;
+    totales2026: Totales | null;
+  } = $props();
+
+  const enComparacion = $derived(seleccionAno === "comparar");
+  const anoMapaPrincipal = $derived(seleccionAno === 2026 ? 2026 : 2023);
+
+  let mapaIzquierdo = $state<ReturnType<typeof MapaMunicipal>>();
+  let mapaDerecho = $state<ReturnType<typeof MapaMunicipal>>();
+  let resaltado = $state<{ lado: LadoMapa; partido: string } | null>(null);
+  let partidoEnBarras = $state<string | null>(null);
+
+  function actualizarResaltado(lado: LadoMapa, partido: string | null) {
+    if (partido !== null) {
+      resaltado = { lado, partido };
+    } else if (resaltado?.lado === lado) {
+      resaltado = null;
+    }
+  }
+
+  function resaltarDesdeBarras(partido: string | null) {
+    partidoEnBarras = partido;
+    mapaIzquierdo?.resaltarDesdeBarras(partido);
+    mapaDerecho?.resaltarDesdeBarras(partido);
+  }
+</script>
+
+<div class="mapas" class:comparacion={enComparacion}>
+  <section>
+    {#if enComparacion}
+      <h2>2023</h2>
+    {/if}
+
+    {#key enComparacion}
+      <MapaMunicipal
+        {modoVox}
+        {municipioBuscado}
+        {tramoVoxActivo}
+        {datosMapa}
+        ano={anoMapaPrincipal}
+        {consultarResultados}
+        bind:this={mapaIzquierdo}
+        alMover={(camara) => mapaDerecho?.aplicarCamara(camara)}
+        alResaltar={(partido) => actualizarResaltado("izquierdo", partido)}
+      />
+    {/key}
+  </section>
+
+  {#if enComparacion}
+    <section>
+      <h2>2026</h2>
+      <MapaMunicipal
+        {modoVox}
+        {municipioBuscado}
+        {tramoVoxActivo}
+        {datosMapa}
+        ano={2026}
+        {consultarResultados}
+        bind:this={mapaDerecho}
+        alMover={(camara) => mapaIzquierdo?.aplicarCamara(camara)}
+        alResaltar={(partido) => actualizarResaltado("derecho", partido)}
+      />
+    </section>
+  {/if}
+
+  <div class="barras-mapa">
+    <BarrasCatalunya
+      {totales2023}
+      {totales2026}
+      partidoResaltado={partidoEnBarras ?? resaltado?.partido ?? null}
+      alResaltar={resaltarDesdeBarras}
+    />
+  </div>
+</div>
+
+<style>
+  .mapas {
+    position: relative;
+  }
+
+  .mapas.comparacion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .mapas h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .barras-mapa {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 2rem;
+    width: min(19rem, calc(100% - 1.5rem));
+  }
+
+  @media (max-width: 600px) {
+    .mapas.comparacion {
+      grid-template-columns: 1fr;
+    }
+
+    .barras-mapa {
+      position: static;
+      grid-column: 1 / -1;
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+  }
+</style>

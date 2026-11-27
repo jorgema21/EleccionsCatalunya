@@ -1,0 +1,30 @@
+# Dependencias y compilación
+node_modules/
+dist/
+dist-ssr/
+
+# Datos originales y cartografía descargada
+data/raw/
+data/boundaries/
+*.zip
+
+# RStudio
+.Rproj.user/
+.Rhistory
+.RData
+
+# Logs
+logs/
+*.log
+
+# Configuración local
+*.local
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -1,0 +1,94 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import BuscadorMunicipios from "./mapa/BuscadorMunicipios.svelte";
+  import PanelMapas from "./mapa/PanelMapas.svelte";
+  import LeyendaMapa from "./mapa/LeyendaMapa.svelte";
+  import ControlesMapa from "./mapa/ControlesMapa.svelte";
+  import {
+    cargarDatosElecciones,
+    encuadrarMunicipio,
+    resultados2026PrevioUrl,
+    resultados2026Url,
+    sinRecuento2026,
+    type Ano,
+  } from "./mapa/datosElecciones";
+
+  type DatosElecciones = Awaited<ReturnType<typeof cargarDatosElecciones>>;
+
+  let datos = $state.raw<DatosElecciones | null>(null);
+  let errorCarga = $state(false);
+
+  const geojsonMunicipal = $derived(datos?.limites ?? null);
+  const municipios = $derived(datos?.municipios ?? []);
+  const totales2023 = $derived(datos?.totales2023 ?? []);
+  const totales2026 = $derived(datos?.totales2026 ?? null);
+
+  let seleccionAno = $state<Ano | "comparar">(2023);
+
+  let modoVox = $state(false);
+  let tramoVoxActivo = $state<number | null>(null);
+  let municipioBuscado = $state.raw<ReturnType<
+    typeof encuadrarMunicipio
+  > | null>(null);
+
+  onMount(async () => {
+    try {
+      const datosCargados = await cargarDatosElecciones();
+      datos = datosCargados;
+    } catch (error) {
+      console.error("Error al cargar los datos del mapa:", error);
+      errorCarga = true;
+    }
+  });
+
+  function consultarResultados(codigo: string) {
+    return {
+      datos2023: datos?.resultados2023[codigo],
+      datos2026: datos?.resultados2026[codigo],
+      sinRecuento2026,
+    };
+  }
+
+  function buscarMunicipio(codigo: string) {
+    const municipio = municipios.find((entrada) => entrada.codigo === codigo);
+    if (municipio) municipioBuscado = encuadrarMunicipio(municipio);
+  }
+
+  function alternarTramoVox(desde: number) {
+    tramoVoxActivo = tramoVoxActivo === desde ? null : desde;
+  }
+
+  function cambiarVista(mostrarVox: boolean) {
+    modoVox = mostrarVox;
+  }
+</script>
+
+<ControlesMapa
+  {modoVox}
+  {seleccionAno}
+  disponible2026={resultados2026Url !== null}
+  esPrevio2026={resultados2026Url === resultados2026PrevioUrl}
+  alCambiarVista={cambiarVista}
+  alCambiarAno={(seleccion) => (seleccionAno = seleccion)}
+/>
+
+<BuscadorMunicipios {municipios} alSeleccionar={buscarMunicipio} />
+
+{#if geojsonMunicipal}
+  <PanelMapas
+    datosMapa={geojsonMunicipal}
+    {seleccionAno}
+    {modoVox}
+    {municipioBuscado}
+    {tramoVoxActivo}
+    {consultarResultados}
+    {totales2023}
+    {totales2026}
+  />
+{:else if errorCarga}
+  <p role="alert">No s'han pogut carregar les dades del mapa.</p>
+{:else}
+  <p role="status">Carregant el mapa…</p>
+{/if}
+
+<LeyendaMapa {modoVox} {tramoVoxActivo} alAlternarTramo={alternarTramoVox} />
