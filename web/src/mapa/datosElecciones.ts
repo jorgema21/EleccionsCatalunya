@@ -9,9 +9,7 @@ export { resultados2026PrevioUrl };
 export const anos = [2023, 2026] as const;
 export type Ano = (typeof anos)[number];
 
-export const resultados2026Url = import.meta.env.DEV
-  ? resultados2026PrevioUrl
-  : null;
+export const resultados2026Url = resultados2026PrevioUrl;
 
 export const sinRecuento2026 =
   resultados2026Url === null || resultados2026Url === resultados2026PrevioUrl;
@@ -22,7 +20,10 @@ type GeometriaMunicipal =
   | { type: "Polygon"; coordinates: Punto[][] }
   | { type: "MultiPolygon"; coordinates: Punto[][][] };
 
-export type ResultadosMunicipio = Record<string, string | number | null | undefined>;
+export type ResultadosMunicipio = Record<
+  string,
+  string | number | null | undefined
+>;
 type ResultadosPorMunicipio = Record<string, ResultadosMunicipio>;
 
 type GeoJsonMunicipal = {
