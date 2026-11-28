@@ -111,12 +111,14 @@
 
   function posicionTooltip(coordenada: number, tamano: number, limite: number) {
     const margen = 12;
+    const espacioDespues = limite - coordenada;
 
-    if (coordenada + margen + tamano <= limite) {
-      return coordenada + margen;
-    }
+    const posicion =
+      espacioDespues >= coordenada
+        ? coordenada + margen
+        : coordenada - tamano - margen;
 
-    return Math.max(0, coordenada - tamano - margen);
+    return Math.max(0, Math.min(posicion, limite - tamano));
   }
 </script>
 
