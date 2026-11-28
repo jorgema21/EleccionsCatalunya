@@ -109,6 +109,10 @@
     position: relative;
   }
 
+  .mapas > section {
+    min-width: 0;
+  }
+
   .mapas.comparacion {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -127,7 +131,7 @@
     width: min(19rem, calc(100% - 1.5rem));
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 800px) {
     .mapas.comparacion {
       grid-template-columns: 1fr;
     }

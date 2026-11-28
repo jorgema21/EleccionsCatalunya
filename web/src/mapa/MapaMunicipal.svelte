@@ -190,48 +190,108 @@
     untrack(() => {
       limpiarSeleccion();
       marcarMunicipio(municipio.codigo);
-      mapa.fitBounds(municipio.limites, {
+
+      const camara = mapa.cameraForBounds(municipio.limites, {
         padding: 40,
         maxZoom: 10,
-        duration: 600,
       });
+
+      if (camara) {
+        mapa.easeTo({ ...camara, duration: 600 });
+      }
     });
   });
 
   setWorkerUrl(workerUrl);
 
   onMount(() => {
+    const limitesCatalunya: [[number, number], [number, number]] = [
+      [0.15908, 40.52294],
+      [3.33249, 42.86145],
+    ];
+
     const mapa = new Map({
       container: contenedor,
       style: { version: 8, sources: {}, layers: [] },
-      bounds: [
-        [0.15908, 40.52294],
-        [3.33249, 42.86145],
-      ],
+      bounds: limitesCatalunya,
       fitBoundsOptions: { padding: 24 },
       maxZoom: 11,
+      cooperativeGestures: true,
+      locale: {
+        "CooperativeGesturesHandler.MobileHelpText":
+          "Utilitza dos dits per moure el mapa",
+        "CooperativeGesturesHandler.WindowsHelpText":
+          "Mantén premuda la tecla Ctrl per ampliar o reduir el mapa",
+        "CooperativeGesturesHandler.MacHelpText":
+          "Mantén premuda la tecla ⌘ per ampliar o reduir el mapa",
+      },
     });
+
+    let observadorTamano: ResizeObserver | undefined;
+    let zoomMinimo = 0;
+    let anchoAnterior = 0;
+    let altoAnterior = 0;
+
+    function ajustarDesplazamiento() {
+      if (mapa.getZoom() <= zoomMinimo + 0.001) {
+        mapa.dragPan.disable();
+      } else {
+        mapa.dragPan.enable();
+      }
+    }
+
+    function ajustarEncuadre() {
+      const ancho = contenedor.clientWidth;
+      const alto = contenedor.clientHeight;
+
+      if (!ancho || !alto) return;
+      if (ancho === anchoAnterior && alto === altoAnterior) return;
+
+      anchoAnterior = ancho;
+      altoAnterior = alto;
+      aplicandoCamara = true;
+
+      try {
+        mapa.setMaxBounds(null);
+        mapa.setMinZoom(0);
+        mapa.setPadding({
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+        });
+        mapa.resize();
+
+        const camara = mapa.cameraForBounds(limitesCatalunya, {
+          padding: 24,
+        });
+
+        if (!camara) return;
+
+        mapa.jumpTo(camara);
+        zoomMinimo = mapa.getZoom();
+
+        mapa.setMinZoom(zoomMinimo);
+        mapa.setMaxBounds(mapa.getBounds());
+        ajustarDesplazamiento();
+
+        limpiarSeleccion();
+      } finally {
+        aplicandoCamara = false;
+      }
+    }
 
     mapa.addControl(new NavigationControl({ showCompass: false }), "top-left");
 
     mapa.on("load", () => {
-      const zoomMinimo = mapa.getZoom();
-
-      mapa.setMinZoom(zoomMinimo);
-      mapa.setMaxBounds(mapa.getBounds());
-
-      function ajustarDesplazamiento() {
-        if (mapa.getZoom() <= zoomMinimo + 0.001) {
-          mapa.dragPan.disable();
-        } else {
-          mapa.dragPan.enable();
-        }
-      }
-
-      ajustarDesplazamiento();
+      ajustarEncuadre();
       mapa.on("zoom", ajustarDesplazamiento);
+
       configurarCapas(mapa, datosMapa, pinturaBase);
       mapaActual = mapa;
+
+      observadorTamano = new ResizeObserver(ajustarEncuadre);
+      observadorTamano.observe(contenedor);
 
       mapa.on("move", () => {
         if (aplicandoCamara) return;
@@ -293,6 +353,7 @@
     document.addEventListener("click", cerrarTooltipFuera);
 
     return () => {
+      observadorTamano?.disconnect();
       clearTimeout(temporizadorResaltado);
       alResaltar?.(null);
       document.removeEventListener("click", cerrarTooltipFuera);
@@ -323,5 +384,23 @@
   .mapa {
     width: 100%;
     height: 65vh;
+  }
+
+  .mapa :global(.maplibregl-cooperative-gesture-screen) {
+    background: rgb(255 255 255 / 55%);
+    font-family: inherit;
+  }
+
+  .mapa :global(.maplibregl-mobile-message),
+  .mapa :global(.maplibregl-desktop-message) {
+    max-width: min(18rem, 80%);
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    background: #233746;
+    color: #fff;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
   }
 </style>
