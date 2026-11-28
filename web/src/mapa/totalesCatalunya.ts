@@ -5,10 +5,18 @@ export function sumarVotosPorPartido(resultados: ResultadosPorMunicipio) {
 
   for (const municipio of Object.values(resultados)) {
     for (const [campo, votos] of Object.entries(municipio)) {
-      if (!campo.startsWith("votos_") || typeof votos !== "number") continue;
+      if (typeof votos !== "number") continue;
 
-      const partido = campo.slice("votos_".length);
-      totales.set(partido, (totales.get(partido) ?? 0) + votos);
+      const partido =
+        campo === "blancos"
+          ? "blancos"
+          : campo.startsWith("votos_")
+            ? campo.slice("votos_".length)
+            : null;
+
+      if (partido !== null) {
+        totales.set(partido, (totales.get(partido) ?? 0) + votos);
+      }
     }
   }
 

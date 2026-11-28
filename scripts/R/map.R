@@ -16,16 +16,23 @@ leer_resultados <- function(ano, sufijo) {
     filter(V6 == "99") |>
     mutate(
       codigo_municipio = paste0(V3, V5),
-      municipio = trimws(V7)
+      municipio = trimws(V7),
+      validos = as.integer(V14) - as.integer(V20),
+      blancos = as.integer(V18),
+      abstencion = as.integer(V16),
+      abstencion_por = as.numeric(V17) / 100
     )
   
-  # Los 80 bloques de candidatura empiezan en V22 y ocupan cuatro columnas cada uno.
   inicios <- seq(from = 22, by = 4, length.out = 80)
   
   lapply(inicios, function(i) {
     tibble(
       codigo_municipio = municipios$codigo_municipio,
       municipio = municipios$municipio,
+      validos = municipios$validos,
+      blancos = municipios$blancos,
+      abstencion = municipios$abstencion,
+      abstencion_por = municipios$abstencion_por,
       siglas = trimws(municipios[[i + 1L]]),
       votos = as.integer(municipios[[i + 2L]]),
       por = as.numeric(municipios[[i + 3L]]) / 100
@@ -35,7 +42,10 @@ leer_resultados <- function(ano, sufijo) {
     filter(siglas != "") |>
     mutate(siglas = gsub("[^a-z0-9]+", "_", tolower(siglas))) |>
     pivot_wider(
-      id_cols = c(codigo_municipio, municipio),
+      id_cols = c(
+        codigo_municipio, municipio, validos,
+        blancos, abstencion, abstencion_por
+      ),
       names_from = siglas,
       values_from = c(votos, por)
     )
@@ -89,7 +99,15 @@ guardar_resultados_web <- function(resultados, ruta) {
   })
   
   campos <- resultados |>
-    select(partido_ganador, starts_with("votos_"), starts_with("por_"))
+    select(
+      partido_ganador,
+      validos,
+      blancos,
+      abstencion,
+      abstencion_por,
+      starts_with("votos_"),
+      starts_with("por_")
+    )
   
   por_municipio <- setNames(
     lapply(seq_len(nrow(campos)), function(i) {
@@ -98,5 +116,9 @@ guardar_resultados_web <- function(resultados, ruta) {
     resultados$codigo_municipio
   )
   
-  jsonlite::write_json(por_municipio, ruta, auto_unbox = TRUE, na = "null")
+  jsonlite::write_json(
+    por_municipio, ruta,
+    auto_unbox = TRUE,
+    na = "null"
+  )
 }

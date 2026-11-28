@@ -51,7 +51,7 @@
           : "";
 
     detalle = `${ano} · ${nombre} · ${formatoVotos.format(total.votos)} vots · ${formatoCuota.format(cuota)}${distincion}`;
-    alResaltar(total.partido);
+    alResaltar(total.partido === "blancos" ? null : total.partido);
   }
 
   function ocultarSegmento() {
@@ -80,8 +80,10 @@
               ({ id }) => id === total.partido,
             )}
             {@const nombre =
-              candidatura?.nombre ??
-              total.partido.replace(/_/g, " ").toUpperCase()}
+              total.partido === "blancos"
+                ? "En blanc"
+                : (candidatura?.nombre ??
+                  total.partido.replace(/_/g, " ").toUpperCase())}
             {@const proporcion = total.votos / maximo}
 
             <button
@@ -91,7 +93,9 @@
                 total.partido !== partidoResaltado}
               aria-label={`${ano} · ${nombre} · ${formatoVotos.format(total.votos)} vots`}
               style:width={`${proporcion * 100}%`}
-              style:background-color={candidatura?.color ?? "#8492a0"}
+              style:background-color={total.partido === "blancos"
+                ? "#d5dbe1"
+                : (candidatura?.color ?? "#8492a0")}
               onmouseenter={() => mostrarSegmento(ano, nombre, total, totales)}
               onmouseleave={ocultarSegmento}
               onfocus={() => mostrarSegmento(ano, nombre, total, totales)}
@@ -105,7 +109,9 @@
           {/each}
         </div>
 
-        <span class="total">{formatoVotos.format(sumar(totales))} vots</span>
+        <span class="total"
+          >{formatoVotos.format(sumar(totales))} vots vàlids</span
+        >
       {/if}
     </div>
   {/each}
