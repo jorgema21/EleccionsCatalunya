@@ -6,11 +6,13 @@
   let {
     totales2023,
     totales2026,
+    partidosSeleccionados = [],
     partidoResaltado,
     alResaltar,
   }: {
     totales2023: TotalPartido[];
     totales2026: TotalPartido[] | null;
+    partidosSeleccionados?: string[];
     partidoResaltado: string | null;
     alResaltar: (partido: string | null) => void;
   } = $props();
@@ -22,6 +24,14 @@
   });
 
   let detalle = $state<string | null>(null);
+
+  const partidosActivos = $derived(
+    partidosSeleccionados.length > 0
+      ? partidosSeleccionados
+      : partidoResaltado !== null
+        ? [partidoResaltado]
+        : [],
+  );
 
   const filas = $derived([
     { ano: 2023, totales: totales2023 },
@@ -42,15 +52,26 @@
     total: TotalPartido,
     totales: TotalPartido[],
   ) {
-    const cuota = total.votos / sumar(totales);
+    const suma = sumar(totales);
+    const cuota = suma > 0 ? total.votos / suma : 0;
+    const mayorNumeroVotos = Math.max(
+      0,
+      ...totales
+        .filter(({ partido }) => partido !== "blancos")
+        .map(({ votos }) => votos),
+    );
+
     const distincion =
-      cuota > 0.5
-        ? " · Majoria de vots"
-        : total.votos === totales[0]?.votos
-          ? " · Més votada"
-          : "";
+      total.partido === "blancos"
+        ? ""
+        : cuota > 0.5
+          ? " · Majoria de vots"
+          : total.votos === mayorNumeroVotos
+            ? " · Més votada"
+            : "";
 
     detalle = `${ano} · ${nombre} · ${formatoVotos.format(total.votos)} vots · ${formatoCuota.format(cuota)}${distincion}`;
+
     alResaltar(total.partido === "blancos" ? null : total.partido);
   }
 
@@ -89,8 +110,8 @@
             <button
               type="button"
               class="segmento"
-              class:atenuado={partidoResaltado !== null &&
-                total.partido !== partidoResaltado}
+              class:atenuado={partidosActivos.length > 0 &&
+                !partidosActivos.includes(total.partido)}
               aria-label={`${ano} · ${nombre} · ${formatoVotos.format(total.votos)} vots`}
               style:width={`${proporcion * 100}%`}
               style:background-color={total.partido === "blancos"
@@ -112,9 +133,9 @@
           {/each}
         </div>
 
-        <span class="total"
-          >{formatoVotos.format(sumar(totales))} vots vàlids</span
-        >
+        <span class="total">
+          {formatoVotos.format(sumar(totales))} vots vàlids
+        </span>
       {/if}
     </div>
   {/each}
@@ -177,6 +198,8 @@
   .segmento:focus-visible {
     position: relative;
     z-index: 1;
+    outline: 2px solid var(--color-texto, #20242a);
+    outline-offset: 2px;
   }
 
   .segmento.atenuado {

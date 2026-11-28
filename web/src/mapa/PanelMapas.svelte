@@ -15,6 +15,7 @@
     modoVox,
     municipioBuscado,
     tramoVoxActivo,
+    partidosSeleccionados = [],
     consultarResultados,
     totales2023,
     totales2026,
@@ -24,6 +25,7 @@
     modoVox: boolean;
     municipioBuscado: { codigo: string; limites: LngLatBounds } | null;
     tramoVoxActivo: number | null;
+    partidosSeleccionados?: string[];
     consultarResultados: (codigo: string) => {
       datos2023?: ResultadosMunicipio;
       datos2026?: ResultadosMunicipio;
@@ -51,8 +53,6 @@
 
   function resaltarDesdeBarras(partido: string | null) {
     partidoEnBarras = partido;
-    mapaIzquierdo?.resaltarDesdeBarras(partido);
-    mapaDerecho?.resaltarDesdeBarras(partido);
   }
 </script>
 
@@ -67,6 +67,8 @@
         {modoVox}
         {municipioBuscado}
         {tramoVoxActivo}
+        {partidosSeleccionados}
+        partidoDesdeBarras={partidoEnBarras}
         {datosMapa}
         ano={anoMapaPrincipal}
         {consultarResultados}
@@ -84,6 +86,8 @@
         {modoVox}
         {municipioBuscado}
         {tramoVoxActivo}
+        {partidosSeleccionados}
+        partidoDesdeBarras={partidoEnBarras}
         {datosMapa}
         ano={2026}
         {consultarResultados}
@@ -98,7 +102,10 @@
     <BarrasCatalunya
       {totales2023}
       {totales2026}
-      partidoResaltado={partidoEnBarras ?? resaltado?.partido ?? null}
+      partidosSeleccionados={modoVox ? [] : partidosSeleccionados}
+      partidoResaltado={modoVox
+        ? null
+        : (partidoEnBarras ?? resaltado?.partido ?? null)}
       alResaltar={resaltarDesdeBarras}
     />
   </div>

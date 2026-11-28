@@ -8,6 +8,7 @@
     type CameraOptions,
     type LngLatBounds,
     type MapLayerMouseEvent,
+    type ExpressionSpecification,
   } from "maplibre-gl";
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
   import "maplibre-gl/dist/maplibre-gl.css";
@@ -25,6 +26,8 @@
     modoVox,
     municipioBuscado,
     tramoVoxActivo,
+    partidosSeleccionados = [],
+    partidoDesdeBarras = null,
     datosMapa,
     ano,
     alMover,
@@ -34,6 +37,8 @@
     modoVox: boolean;
     municipioBuscado: { codigo: string; limites: LngLatBounds } | null;
     tramoVoxActivo: number | null;
+    partidosSeleccionados?: string[];
+    partidoDesdeBarras?: string | null;
     datosMapa: GeoJSON;
     ano: number;
     alMover?: (camara: CameraOptions) => void;
@@ -57,12 +62,21 @@
   let mapaActual = $state.raw<Map>();
   let aplicandoCamara = false;
   let municipioMarcado = "";
-  let candidaturaResaltada: string | null = null;
+  let candidaturaResaltada = $state<string | null>(null);
   let candidaturaPendiente: string | null = null;
   let temporizadorResaltado: ReturnType<typeof setTimeout> | undefined;
 
   let tooltip = $state<ReturnType<typeof leerResultados>>(null);
   let tooltipFijado = false;
+
+  const candidaturasActivas = $derived(
+    partidosSeleccionados.length > 0
+      ? partidosSeleccionados
+      : (partidoDesdeBarras ?? candidaturaResaltada) !== null &&
+          (partidoDesdeBarras ?? candidaturaResaltada) !== "empat"
+        ? [partidoDesdeBarras ?? candidaturaResaltada]
+        : [],
+  );
 
   export function aplicarCamara(camara: CameraOptions) {
     if (!mapaActual) return;
@@ -75,40 +89,11 @@
     }
   }
 
-  export function resaltarDesdeBarras(partido: string | null) {
-    if (!modoVox) pintarCandidatura(partido ?? candidaturaResaltada);
-  }
-
-  function pintarCandidatura(candidatura: string | null) {
-    const mapa = mapaActual;
-    if (!mapa) return;
-
-    if (modoVox || candidatura === null || candidatura === "empat") {
-      mapa.setPaintProperty(
-        "relleno-municipal",
-        "fill-color",
-        pinturaBase["fill-color"],
-      );
-      return;
-    }
-
-    const color =
-      partidos.find(({ id }) => id === candidatura)?.color ?? "#8492a0";
-
-    mapa.setPaintProperty("relleno-municipal", "fill-color", [
-      "case",
-      ["==", ["get", campoGanador], candidatura],
-      color,
-      grisSinDato,
-    ]);
-  }
-
   function resaltarCandidatura(candidatura: string | null) {
     if (candidatura === candidaturaResaltada) return;
 
     candidaturaResaltada = candidatura;
     alResaltar?.(candidatura === "empat" ? null : candidatura);
-    pintarCandidatura(candidatura);
   }
 
   function programarResaltado(candidatura: string | null) {
@@ -174,13 +159,42 @@
 
   $effect(() => {
     const mapa = mapaActual;
-    const relleno = pinturaBase["fill-color"];
-    if (!mapa) return;
+    const pintura = pinturaBase;
+    if (!mapa || !pintura) return;
 
     untrack(() => {
       limpiarSeleccion();
-      mapa.setPaintProperty("relleno-municipal", "fill-color", relleno);
     });
+  });
+
+  $effect(() => {
+    const mapa = mapaActual;
+    const relleno = pinturaBase["fill-color"];
+    const candidaturas = candidaturasActivas;
+    const campo = campoGanador;
+    const mostrarVox = modoVox;
+
+    if (!mapa) return;
+
+    if (mostrarVox || candidaturas.length === 0) {
+      mapa.setPaintProperty("relleno-municipal", "fill-color", relleno);
+      return;
+    }
+
+    let color: string | ExpressionSpecification = grisSinDato;
+
+    for (const partido of partidos) {
+      if (candidaturas.includes(partido.id)) {
+        color = [
+          "case",
+          ["==", ["get", campo], partido.id],
+          partido.color,
+          color,
+        ];
+      }
+    }
+
+    mapa.setPaintProperty("relleno-municipal", "fill-color", color);
   });
 
   $effect(() => {
@@ -313,7 +327,9 @@
         tooltip = leerResultados(evento);
         marcarMunicipio(tooltip?.codigo ?? "");
 
-        if (!modoVox) programarResaltado(tooltip?.ganador ?? null);
+        if (!modoVox) {
+          programarResaltado(tooltip?.ganador ?? null);
+        }
       });
 
       mapa.on("click", "relleno-municipal", (evento) => {

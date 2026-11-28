@@ -1,4 +1,7 @@
-import type { FillLayerSpecification } from "maplibre-gl";
+import type {
+  ExpressionSpecification,
+  FillLayerSpecification,
+} from "maplibre-gl";
 
 export const partidos = [
   { id: "psc", nombre: "PSC", color: "#D00C3C" },
@@ -24,20 +27,31 @@ export const grisCeroVox = "#aeb7c2";
 export function pinturaMunicipal(
   modoVox: boolean,
   ano: number,
+  seleccion: string[] = [],
 ): NonNullable<FillLayerSpecification["paint"]> {
   if (modoVox) return pinturaVoxFiltrada(null, ano);
 
+  const colorBase: ExpressionSpecification = [
+    "match",
+    ["get", `partido_ganador_${ano}`],
+    partidos[0].id,
+    partidos[0].color,
+    ...partidos.slice(1).flatMap(({ id, color }) => [id, color]),
+    "empat",
+    "#606873",
+    grisSinDato,
+  ];
+
   return {
-    "fill-color": [
-      "match",
-      ["get", `partido_ganador_${ano}`],
-      partidos[0].id,
-      partidos[0].color,
-      ...partidos.slice(1).flatMap(({ id, color }) => [id, color]),
-      "empat",
-      "#606873",
-      grisSinDato,
-    ],
+    "fill-color":
+      seleccion.length === 0
+        ? colorBase
+        : [
+            "case",
+            ["in", ["get", `partido_ganador_${ano}`], ["literal", seleccion]],
+            colorBase,
+            grisSinDato,
+          ],
   };
 }
 

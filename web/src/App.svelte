@@ -27,6 +27,13 @@
 
   let modoVox = $state(true);
   let tramoVoxActivo = $state<number | null>(null);
+  let partidosSeleccionados = $state<string[]>([]);
+
+  function alternarPartido(id: string) {
+    partidosSeleccionados = partidosSeleccionados.includes(id)
+      ? partidosSeleccionados.filter((partido) => partido !== id)
+      : [...partidosSeleccionados, id];
+  }
   let municipioBuscado = $state.raw<ReturnType<
     typeof encuadrarMunicipio
   > | null>(null);
@@ -81,6 +88,7 @@
     {modoVox}
     {municipioBuscado}
     {tramoVoxActivo}
+    {partidosSeleccionados}
     {consultarResultados}
     {totales2023}
     {totales2026}
@@ -91,7 +99,13 @@
   <p role="status">Carregant el mapa…</p>
 {/if}
 
-<LeyendaMapa {modoVox} {tramoVoxActivo} alAlternarTramo={alternarTramoVox} />
+<LeyendaMapa
+  {modoVox}
+  {tramoVoxActivo}
+  {partidosSeleccionados}
+  alAlternarTramo={alternarTramoVox}
+  alAlternarPartido={alternarPartido}
+/>
 
 <p class="firma">Jorge Marzo / Storydata</p>
 

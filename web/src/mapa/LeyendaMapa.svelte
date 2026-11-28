@@ -4,11 +4,15 @@
   let {
     modoVox,
     tramoVoxActivo,
+    partidosSeleccionados,
     alAlternarTramo,
+    alAlternarPartido,
   }: {
     modoVox: boolean;
     tramoVoxActivo: number | null;
+    partidosSeleccionados: string[];
     alAlternarTramo: (desde: number) => void;
+    alAlternarPartido: (id: string) => void;
   } = $props();
 </script>
 
@@ -48,12 +52,19 @@
   {:else}
     {#each partidos as partido (partido.id)}
       <li>
-        <span
-          class="muestra"
-          style:background-color={partido.color}
-          aria-hidden="true"
-        ></span>
-        {partido.nombre}
+        <button
+          type="button"
+          class="partido"
+          aria-pressed={partidosSeleccionados.includes(partido.id)}
+          onclick={() => alAlternarPartido(partido.id)}
+        >
+          <span
+            class="muestra"
+            style:background-color={partido.color}
+            aria-hidden="true"
+          ></span>
+          {partido.nombre}
+        </button>
       </li>
     {/each}
     <li>
@@ -110,6 +121,26 @@
   }
 
   .tramo-vox[aria-pressed="true"] {
+    border-color: var(--color-texto);
+    background: var(--color-fondo-suave);
+    font-weight: 700;
+  }
+
+  .partido {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 4px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .partido[aria-pressed="true"] {
     border-color: var(--color-texto);
     background: var(--color-fondo-suave);
     font-weight: 700;
