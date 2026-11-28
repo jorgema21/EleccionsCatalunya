@@ -96,6 +96,19 @@
       : `${formatoVotos.format(votos)} vots · ${formatoPorcentaje.format(porcentaje)} %`;
   }
 
+  function mostrarAbstencion(
+    personas: number | null,
+    porcentaje: number | null,
+  ) {
+    if (personas === null) return "—";
+
+    const cifra = `${formatoVotos.format(personas)} persones`;
+
+    return porcentaje === null
+      ? cifra
+      : `${cifra} · ${formatoPorcentaje.format(porcentaje)} %`;
+  }
+
   function posicionTooltip(coordenada: number, tamano: number, limite: number) {
     const margen = 12;
 
@@ -140,6 +153,21 @@
           </td>
         </tr>
       {/each}
+      <tr class="abstencion">
+        <th scope="row">Abstenció</th>
+        <td>
+          {mostrarAbstencion(
+            numero(datos2023?.abstencion),
+            numero(datos2023?.abstencion_por),
+          )}
+        </td>
+        <td>
+          {mostrarAbstencion(
+            numero(datos2026?.abstencion),
+            numero(datos2026?.abstencion_por),
+          )}
+        </td>
+      </tr>
     </tbody>
   </table>
 
@@ -182,6 +210,15 @@
 
   .tooltip th[scope="row"] {
     font-weight: 400;
+  }
+
+  .tooltip .abstencion {
+    border-top: 1px solid #d5dbe1;
+  }
+
+  .tooltip .abstencion th,
+  .tooltip .abstencion td {
+    padding-top: 0.45rem;
   }
 
   .ganadora {
