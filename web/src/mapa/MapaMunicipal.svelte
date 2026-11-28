@@ -215,7 +215,21 @@
     mapa.addControl(new NavigationControl({ showCompass: false }), "top-left");
 
     mapa.on("load", () => {
-      mapa.setMinZoom(mapa.getZoom());
+      const zoomMinimo = mapa.getZoom();
+
+      mapa.setMinZoom(zoomMinimo);
+      mapa.setMaxBounds(mapa.getBounds());
+
+      function ajustarDesplazamiento() {
+        if (mapa.getZoom() <= zoomMinimo + 0.001) {
+          mapa.dragPan.disable();
+        } else {
+          mapa.dragPan.enable();
+        }
+      }
+
+      ajustarDesplazamiento();
+      mapa.on("zoom", ajustarDesplazamiento);
       configurarCapas(mapa, datosMapa, pinturaBase);
       mapaActual = mapa;
 
