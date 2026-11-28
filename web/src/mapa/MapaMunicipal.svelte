@@ -53,6 +53,7 @@
   );
 
   let contenedor: HTMLDivElement;
+  let marco: HTMLDivElement;
   let mapaActual = $state.raw<Map>();
   let aplicandoCamara = false;
   let municipioMarcado = "";
@@ -210,6 +211,8 @@
       [3.33249, 42.86145],
     ];
 
+    const vistaMovil = window.matchMedia("(max-width: 800px)");
+
     const mapa = new Map({
       container: contenedor,
       style: { version: 8, sources: {}, layers: [] },
@@ -305,7 +308,7 @@
       });
 
       mapa.on("mousemove", "relleno-municipal", (evento) => {
-        if (tooltipFijado) return;
+        if (tooltipFijado || vistaMovil.matches) return;
 
         tooltip = leerResultados(evento);
         marcarMunicipio(tooltip?.codigo ?? "");
@@ -342,10 +345,7 @@
     });
 
     function cerrarTooltipFuera(evento: MouseEvent) {
-      if (
-        evento.target instanceof Node &&
-        !contenedor.contains(evento.target)
-      ) {
+      if (evento.target instanceof Node && !marco.contains(evento.target)) {
         limpiarSeleccion();
       }
     }
@@ -363,7 +363,7 @@
   });
 </script>
 
-<div class="marco-mapa">
+<div class="marco-mapa" bind:this={marco}>
   <div
     class="mapa"
     bind:this={contenedor}
@@ -372,7 +372,7 @@
   ></div>
 
   {#if tooltip}
-    <TooltipMunicipal {tooltip} {modoVox} />
+    <TooltipMunicipal {tooltip} {modoVox} alCerrar={limpiarSeleccion} />
   {/if}
 </div>
 

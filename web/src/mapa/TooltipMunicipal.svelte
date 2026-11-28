@@ -16,8 +16,15 @@
     altoMapa: number;
   };
 
-  let { tooltip, modoVox }: { tooltip: DatosTooltip; modoVox: boolean } =
-    $props();
+  let {
+    tooltip,
+    modoVox,
+    alCerrar,
+  }: {
+    tooltip: DatosTooltip;
+    modoVox: boolean;
+    alCerrar: () => void;
+  } = $props();
 
   let anchoTooltip = $state(0);
   let altoTooltip = $state(0);
@@ -129,7 +136,10 @@
   style:left={`${posicionTooltip(tooltip.x, anchoTooltip, tooltip.anchoMapa)}px`}
   style:top={`${posicionTooltip(tooltip.y, altoTooltip, tooltip.altoMapa)}px`}
 >
-  <strong>{tooltip.municipio}</strong>
+  <div class="cabecera-tooltip">
+    <strong>{tooltip.municipio}</strong>
+    <button type="button" class="cerrar" onclick={alCerrar}> Tanca </button>
+  </div>
 
   <table>
     <thead>
@@ -185,7 +195,7 @@
 <style>
   .tooltip {
     position: absolute;
-    z-index: 1;
+    z-index: 3;
     width: max-content;
     box-sizing: border-box;
     max-width: calc(100% - 1.5rem);
@@ -223,6 +233,37 @@
     padding-top: 0.45rem;
   }
 
+  .cabecera-tooltip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .cerrar {
+    display: none;
+  }
+
+  @media (max-width: 800px) {
+    .tooltip {
+      position: static;
+      width: 100%;
+      max-width: none;
+      margin-top: 0.75rem;
+      pointer-events: auto;
+    }
+
+    .cerrar {
+      display: inline-block;
+      padding: 0.35rem 0.6rem;
+      border: 1px solid #d5dbe1;
+      border-radius: 4px;
+      background: #fff;
+      color: #20242a;
+      font: inherit;
+      cursor: pointer;
+    }
+  }
   .ganadora {
     font-weight: 700;
   }
