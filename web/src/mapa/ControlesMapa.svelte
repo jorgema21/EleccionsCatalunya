@@ -25,17 +25,17 @@
 <div class="pestanas" role="group" aria-label="Vista del mapa">
   <button
     type="button"
-    aria-pressed={!modoVox}
-    onclick={() => alCambiarVista(false)}
-  >
-    Mapa municipal
-  </button>
-  <button
-    type="button"
     aria-pressed={modoVox}
     onclick={() => alCambiarVista(true)}
   >
     Vot a Vox
+  </button>
+  <button
+    type="button"
+    aria-pressed={!modoVox}
+    onclick={() => alCambiarVista(false)}
+  >
+    Mapa municipal
   </button>
 </div>
 

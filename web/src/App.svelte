@@ -25,7 +25,7 @@
 
   let seleccionAno = $state<Ano | "comparar">(2023);
 
-  let modoVox = $state(false);
+  let modoVox = $state(true);
   let tramoVoxActivo = $state<number | null>(null);
   let municipioBuscado = $state.raw<ReturnType<
     typeof encuadrarMunicipio
