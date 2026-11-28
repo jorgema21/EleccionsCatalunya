@@ -96,6 +96,9 @@
               style:background-color={total.partido === "blancos"
                 ? "#d5dbe1"
                 : (candidatura?.color ?? "#8492a0")}
+              style:color={["psc", "sumar_ecp", "pp"].includes(total.partido)
+                ? "#fff"
+                : "#20242a"}
               onmouseenter={() => mostrarSegmento(ano, nombre, total, totales)}
               onmouseleave={ocultarSegmento}
               onfocus={() => mostrarSegmento(ano, nombre, total, totales)}
@@ -121,29 +124,40 @@
 
 <style>
   .barras {
-    padding: 0.55rem 0.7rem;
-    border: 1px solid #d5dbe1;
+    padding: 0.85rem;
+    border: 1px solid var(--color-borde);
     border-radius: 6px;
     background: #fff;
+    color: var(--color-texto);
     font-size: 0.8rem;
+    line-height: 1.4;
   }
 
   h2 {
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.75rem;
     font-size: 0.9rem;
+    font-weight: 600;
   }
 
   .fila {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 2.5rem minmax(0, 1fr);
     align-items: center;
-    gap: 0.15rem 0.5rem;
-    margin-top: 0.35rem;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .fila + .fila {
+    margin-top: 0.85rem;
+  }
+
+  .fila > strong {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .barra {
     display: flex;
-    height: 1.25rem;
+    height: 1.75rem;
   }
 
   .segmento {
@@ -153,12 +167,16 @@
     padding: 0;
     border: 0;
     border-radius: 0;
-    color: #fff;
     font: inherit;
     font-size: 0.65rem;
     font-weight: 700;
-    text-shadow: 0 1px 2px #000;
+    font-variant-numeric: tabular-nums;
     cursor: pointer;
+  }
+
+  .segmento:focus-visible {
+    position: relative;
+    z-index: 1;
   }
 
   .segmento.atenuado {
@@ -167,10 +185,17 @@
 
   .total {
     grid-column: 2;
+    color: var(--color-secundario);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .detalle {
-    min-height: 2.4em;
-    margin: 0.4rem 0 0;
+    min-height: 2.8em;
+    margin: 0.75rem 0 0;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--color-borde);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
   }
 </style>

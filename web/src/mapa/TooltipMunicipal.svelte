@@ -197,40 +197,16 @@
     position: absolute;
     z-index: 3;
     width: max-content;
-    box-sizing: border-box;
-    max-width: calc(100% - 1.5rem);
-    padding: 0.65rem 0.85rem;
-    border: 1px solid #d5dbe1;
+    max-width: min(34rem, calc(100% - 1.5rem));
+    padding: 0.85rem;
+    border: 1px solid var(--color-borde);
     border-radius: 6px;
     background: #fff;
-    color: #20242a;
+    color: var(--color-texto);
     text-align: left;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
     pointer-events: none;
-  }
-
-  .tooltip table {
-    margin-top: 0.35rem;
-    border-collapse: collapse;
-  }
-
-  .tooltip th,
-  .tooltip td {
-    padding: 0.1rem 0.45rem;
-    vertical-align: top;
-  }
-
-  .tooltip th[scope="row"] {
-    font-weight: 400;
-  }
-
-  .tooltip .abstencion {
-    border-top: 1px solid #d5dbe1;
-  }
-
-  .tooltip .abstencion th,
-  .tooltip .abstencion td {
-    padding-top: 0.45rem;
   }
 
   .cabecera-tooltip {
@@ -238,10 +214,70 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .cabecera-tooltip strong {
+    font-size: 1rem;
+    line-height: 1.25;
   }
 
   .cerrar {
     display: none;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 0.45rem;
+    vertical-align: top;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+
+  thead th {
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--color-borde);
+    color: var(--color-secundario);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  th[scope="row"] {
+    font-weight: 400;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ganadora {
+    font-weight: 700;
+  }
+
+  .vox {
+    font-style: italic;
+  }
+
+  .abstencion {
+    border-top: 1px solid var(--color-borde);
+  }
+
+  .abstencion th,
+  .abstencion td {
+    padding-top: 0.6rem;
   }
 
   @media (max-width: 800px) {
@@ -254,21 +290,17 @@
     }
 
     .cerrar {
-      display: inline-block;
-      padding: 0.35rem 0.6rem;
-      border: 1px solid #d5dbe1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--color-borde);
       border-radius: 4px;
       background: #fff;
-      color: #20242a;
+      color: var(--color-texto);
       font: inherit;
       cursor: pointer;
     }
-  }
-  .ganadora {
-    font-weight: 700;
-  }
-
-  .vox {
-    font-style: italic;
   }
 </style>

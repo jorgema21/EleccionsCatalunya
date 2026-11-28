@@ -16,7 +16,10 @@ export function configurarCapas(
   mapa.addLayer({
     id: "fondo",
     type: "background",
-    paint: { "background-color": "#ffffff" },
+    paint: {
+      "background-color": "#ffffff",
+      "background-opacity": 0,
+    },
   });
 
   mapa.addLayer({
@@ -31,8 +34,19 @@ export function configurarCapas(
     type: "line",
     source: "municipios",
     paint: {
-      "line-color": "#8492a0",
-      "line-width": 0.6,
+      "line-color": "#8b959f",
+      "line-opacity": 0.65,
+      "line-width": [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        5,
+        0.35,
+        8,
+        0.7,
+        11,
+        1.2,
+      ],
     },
   });
 

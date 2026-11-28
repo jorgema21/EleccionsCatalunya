@@ -44,14 +44,6 @@
         ></span>
         0 vots
       </li>
-      <li>
-        <span
-          class="muestra"
-          style:background-color={grisSinDato}
-          aria-hidden="true"
-        ></span>
-        Sense dades
-      </li>
     {/if}
   {:else}
     {#each partidos as partido (partido.id)}
@@ -64,6 +56,14 @@
         {partido.nombre}
       </li>
     {/each}
+    <li>
+      <span
+        class="muestra"
+        style:background-color={"#606873"}
+        aria-hidden="true"
+      ></span>
+      Empat
+    </li>
   {/if}
 </ul>
 
@@ -71,18 +71,25 @@
   .leyenda {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    margin: 1rem 0 0;
     padding: 0;
+    color: var(--color-texto);
+    font-size: 0.8rem;
+    line-height: 1.35;
     list-style: none;
   }
 
   .leyenda li {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
+    min-height: 24px;
   }
 
   .muestra {
+    flex: none;
     width: 0.8rem;
     height: 0.8rem;
     border-radius: 2px;
@@ -91,9 +98,10 @@
   .tramo-vox {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    padding: 0.25rem 0.45rem;
-    border: 1px solid #d5dbe1;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--color-borde);
     border-radius: 4px;
     background: #fff;
     color: inherit;
@@ -102,7 +110,15 @@
   }
 
   .tramo-vox[aria-pressed="true"] {
-    border-color: #20242a;
+    border-color: var(--color-texto);
+    background: var(--color-fondo-suave);
     font-weight: 700;
+  }
+
+  @media (hover: hover) {
+    .tramo-vox:hover {
+      border-color: var(--color-secundario);
+      background: var(--color-fondo-suave);
+    }
   }
 </style>

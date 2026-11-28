@@ -383,24 +383,19 @@
 
   .mapa {
     width: 100%;
-    height: 65vh;
+    height: clamp(360px, 65svh, 680px);
+    overflow: hidden;
+    border: 1px solid var(--color-borde);
+    border-radius: 4px;
   }
 
-  .mapa :global(.maplibregl-cooperative-gesture-screen) {
-    background: rgb(255 255 255 / 55%);
-    font-family: inherit;
+  .mapa :global(.maplibregl-canvas) {
+    filter: drop-shadow(0 2px 3px rgb(32 36 42 / 18%));
   }
 
-  .mapa :global(.maplibregl-mobile-message),
-  .mapa :global(.maplibregl-desktop-message) {
-    max-width: min(18rem, 80%);
-    padding: 0.8rem 1rem;
-    border-radius: 10px;
-    background: #233746;
-    color: #fff;
-    font-size: 0.9rem;
-    line-height: 1.4;
-    text-align: center;
-    box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
+  @media (max-width: 800px) {
+    .mapa {
+      height: clamp(320px, 55svh, 480px);
+    }
   }
 </style>

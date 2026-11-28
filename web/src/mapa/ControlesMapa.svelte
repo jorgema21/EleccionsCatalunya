@@ -68,28 +68,46 @@
 <style>
   .pestanas {
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.4rem;
     margin-bottom: 0.75rem;
   }
 
   .pestanas button {
-    padding: 0.45rem 0.8rem;
-    border: 1px solid #d5dbe1;
-    border-radius: 6px;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 4px;
     background: #fff;
-    color: #20242a;
+    color: var(--color-texto);
     font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.25;
     cursor: pointer;
   }
 
   .pestanas button[aria-pressed="true"] {
-    border-color: #20242a;
-    background: #20242a;
+    border-color: var(--color-texto);
+    background: var(--color-texto);
     color: #fff;
   }
 
   .pestanas button:disabled {
-    opacity: 0.5;
+    color: var(--color-secundario);
+    background: var(--color-fondo-suave);
     cursor: default;
+  }
+
+  p {
+    margin: 0 0 1rem;
+    color: var(--color-secundario);
+    font-size: 0.8rem;
+  }
+
+  @media (hover: hover) {
+    .pestanas button:not(:disabled):not([aria-pressed="true"]):hover {
+      background: var(--color-fondo-suave);
+      border-color: var(--color-secundario);
+    }
   }
 </style>

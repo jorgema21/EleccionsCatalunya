@@ -107,6 +107,7 @@
 <style>
   .mapas {
     position: relative;
+    margin-top: 0.25rem;
   }
 
   .mapas > section {
@@ -116,31 +117,37 @@
   .mapas.comparacion {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1.25rem;
   }
 
   .mapas h2 {
     margin: 0 0 0.5rem;
-    font-size: 1rem;
+    color: var(--color-secundario);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
   }
 
   .barras-mapa {
     position: absolute;
+    z-index: 1;
     right: 0.75rem;
     bottom: 2rem;
-    width: min(19rem, calc(100% - 1.5rem));
+    width: min(22rem, calc(100% - 1.5rem));
   }
 
   @media (max-width: 800px) {
     .mapas.comparacion {
       grid-template-columns: 1fr;
+      gap: 1.5rem;
     }
 
     .barras-mapa {
       position: static;
       grid-column: 1 / -1;
       width: 100%;
-      margin-top: 0.5rem;
+      margin-top: 0.75rem;
     }
   }
 </style>

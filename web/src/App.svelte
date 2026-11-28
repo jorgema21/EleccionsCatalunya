@@ -92,3 +92,14 @@
 {/if}
 
 <LeyendaMapa {modoVox} {tramoVoxActivo} alAlternarTramo={alternarTramoVox} />
+
+<p class="firma">Jorge Marzo / Storydata</p>
+
+<style>
+  .firma {
+    margin: 1rem 0 0;
+    color: var(--color-secundario);
+    font-size: 0.75rem;
+    text-align: right;
+  }
+</style>
