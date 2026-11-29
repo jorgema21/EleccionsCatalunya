@@ -25,7 +25,7 @@
   let {
     modoVox,
     municipioBuscado,
-    tramoVoxActivo,
+    tramosVoxSeleccionados = [],
     partidosSeleccionados = [],
     partidoDesdeBarras = null,
     datosMapa,
@@ -36,7 +36,7 @@
   }: {
     modoVox: boolean;
     municipioBuscado: { codigo: string; limites: LngLatBounds } | null;
-    tramoVoxActivo: number | null;
+    tramosVoxSeleccionados?: number[];
     partidosSeleccionados?: string[];
     partidoDesdeBarras?: string | null;
     datosMapa: GeoJSON;
@@ -53,7 +53,7 @@
   const campoGanador = $derived(`partido_ganador_${ano}`);
   const pinturaBase = $derived(
     modoVox
-      ? pinturaVoxFiltrada(tramoVoxActivo, ano)
+      ? pinturaVoxFiltrada(tramosVoxSeleccionados, ano)
       : pinturaMunicipal(false, ano),
   );
 

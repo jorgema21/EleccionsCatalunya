@@ -29,7 +29,7 @@ export function pinturaMunicipal(
   ano: number,
   seleccion: string[] = [],
 ): NonNullable<FillLayerSpecification["paint"]> {
-  if (modoVox) return pinturaVoxFiltrada(null, ano);
+  if (modoVox) return pinturaVoxFiltrada([], ano);
 
   const colorBase: ExpressionSpecification = [
     "match",
@@ -56,11 +56,13 @@ export function pinturaMunicipal(
 }
 
 export function pinturaVoxFiltrada(
-  tramoActivo: number | null,
+  tramosSeleccionados: number[],
   ano: number,
 ): NonNullable<FillLayerSpecification["paint"]> {
+  const mostrarTotal = tramosSeleccionados.length === 0;
+
   const colorDelTramo = (desde: number, color: string) =>
-    tramoActivo === null || tramoActivo === desde ? color : grisSinDato;
+    mostrarTotal || tramosSeleccionados.includes(desde) ? color : grisSinDato;
 
   const primerTramo = tramosVox[0];
 
@@ -71,7 +73,7 @@ export function pinturaVoxFiltrada(
       -1,
       grisSinDato,
       0,
-      tramoActivo === null ? grisCeroVox : grisSinDato,
+      mostrarTotal ? grisCeroVox : grisSinDato,
       [
         "step",
         ["number", ["get", `por_vox_${ano}`], -1],

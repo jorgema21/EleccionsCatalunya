@@ -24,19 +24,33 @@
   const totales2026 = $derived(datos?.totales2026 ?? null);
 
   let seleccionAno = $state<Ano | "comparar">(2023);
-
   let modoVox = $state(true);
-  let tramoVoxActivo = $state<number | null>(null);
+  let tramosVoxSeleccionados = $state<number[]>([]);
   let partidosSeleccionados = $state<string[]>([]);
+
+  let municipioBuscado = $state.raw<ReturnType<
+    typeof encuadrarMunicipio
+  > | null>(null);
 
   function alternarPartido(id: string) {
     partidosSeleccionados = partidosSeleccionados.includes(id)
       ? partidosSeleccionados.filter((partido) => partido !== id)
       : [...partidosSeleccionados, id];
   }
-  let municipioBuscado = $state.raw<ReturnType<
-    typeof encuadrarMunicipio
-  > | null>(null);
+
+  function alternarTramoVox(desde: number) {
+    tramosVoxSeleccionados = tramosVoxSeleccionados.includes(desde)
+      ? tramosVoxSeleccionados.filter((tramo) => tramo !== desde)
+      : [...tramosVoxSeleccionados, desde];
+  }
+
+  function mostrarTotalVox() {
+    tramosVoxSeleccionados = [];
+  }
+
+  function cambiarVista(mostrarVox: boolean) {
+    modoVox = mostrarVox;
+  }
 
   onMount(async () => {
     try {
@@ -60,14 +74,6 @@
     const municipio = municipios.find((entrada) => entrada.codigo === codigo);
     if (municipio) municipioBuscado = encuadrarMunicipio(municipio);
   }
-
-  function alternarTramoVox(desde: number) {
-    tramoVoxActivo = tramoVoxActivo === desde ? null : desde;
-  }
-
-  function cambiarVista(mostrarVox: boolean) {
-    modoVox = mostrarVox;
-  }
 </script>
 
 <ControlesMapa
@@ -87,7 +93,7 @@
     {seleccionAno}
     {modoVox}
     {municipioBuscado}
-    {tramoVoxActivo}
+    {tramosVoxSeleccionados}
     {partidosSeleccionados}
     {consultarResultados}
     {totales2023}
@@ -101,9 +107,10 @@
 
 <LeyendaMapa
   {modoVox}
-  {tramoVoxActivo}
+  {tramosVoxSeleccionados}
   {partidosSeleccionados}
   alAlternarTramo={alternarTramoVox}
+  alMostrarTotal={mostrarTotalVox}
   alAlternarPartido={alternarPartido}
 />
 

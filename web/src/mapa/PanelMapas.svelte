@@ -14,7 +14,7 @@
     seleccionAno,
     modoVox,
     municipioBuscado,
-    tramoVoxActivo,
+    tramosVoxSeleccionados = [],
     partidosSeleccionados = [],
     consultarResultados,
     totales2023,
@@ -24,7 +24,7 @@
     seleccionAno: Ano | "comparar";
     modoVox: boolean;
     municipioBuscado: { codigo: string; limites: LngLatBounds } | null;
-    tramoVoxActivo: number | null;
+    tramosVoxSeleccionados?: number[];
     partidosSeleccionados?: string[];
     consultarResultados: (codigo: string) => {
       datos2023?: ResultadosMunicipio;
@@ -66,7 +66,7 @@
       <MapaMunicipal
         {modoVox}
         {municipioBuscado}
-        {tramoVoxActivo}
+        {tramosVoxSeleccionados}
         {partidosSeleccionados}
         partidoDesdeBarras={partidoEnBarras}
         {datosMapa}
@@ -85,7 +85,7 @@
       <MapaMunicipal
         {modoVox}
         {municipioBuscado}
-        {tramoVoxActivo}
+        {tramosVoxSeleccionados}
         {partidosSeleccionados}
         partidoDesdeBarras={partidoEnBarras}
         {datosMapa}
