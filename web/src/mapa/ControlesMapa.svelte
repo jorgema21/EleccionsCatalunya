@@ -19,7 +19,9 @@
 </script>
 
 <h1>
-  {modoVox ? "Percentatge de vot a Vox per municipi" : "Eleccions a Catalunya"}
+  {modoVox
+    ? "Eleccions generals: percentatge de vot a Vox per municipi"
+    : "Eleccions generals a Catalunya"}
 </h1>
 
 <div class="pestanas" role="group" aria-label="Vista del mapa">
