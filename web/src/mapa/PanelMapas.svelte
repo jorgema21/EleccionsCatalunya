@@ -64,7 +64,7 @@
 
     {#key enComparacion}
       <MapaMunicipal
-      tooltipDebajo={enComparacion}
+        tooltipDebajo={enComparacion}
         {modoVox}
         {municipioBuscado}
         {tramosVoxSeleccionados}
@@ -86,7 +86,7 @@
     <section>
       <h2>2023</h2>
       <MapaMunicipal
-      tooltipDebajo={enComparacion}
+        tooltipDebajo={enComparacion}
         {modoVox}
         {municipioBuscado}
         {tramosVoxSeleccionados}
@@ -158,6 +158,22 @@
     position: static;
     grid-column: 1 / -1;
     width: 100%;
+  }
+
+  .mapas.comparacion :global(.tooltip) {
+    position: static;
+    inset: auto;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin-top: 0.75rem;
+    pointer-events: auto;
+    overflow-x: auto;
+  }
+
+  .mapas.comparacion :global(.tooltip .cerrar) {
+    display: inline-flex;
+    cursor: pointer;
   }
 
   @media (max-width: 800px) {
