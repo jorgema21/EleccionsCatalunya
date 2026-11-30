@@ -200,11 +200,19 @@
   $effect(() => {
     const mapa = mapaActual;
     const municipio = municipioBuscado;
-    if (!mapa || !municipio) return;
+
+    if (!mapa) return;
+
+    mapa.setFilter("municipio-buscado", [
+      "==",
+      ["get", "codigo_municipio"],
+      municipio?.codigo ?? "",
+    ]);
+
+    if (!municipio) return;
 
     untrack(() => {
       limpiarSeleccion();
-      marcarMunicipio(municipio.codigo);
 
       const camara = mapa.cameraForBounds(municipio.limites, {
         padding: 40,

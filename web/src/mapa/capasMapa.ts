@@ -66,4 +66,16 @@ export function configurarCapas(
       "line-opacity-transition": { duration: 0, delay: 0 },
     },
   });
+
+  mapa.addLayer({
+    id: "municipio-buscado",
+    type: "line",
+    source: "municipios",
+    filter: ["==", ["get", "codigo_municipio"], ""],
+    paint: {
+      "line-color": "#111111",
+      "line-width": 2.5,
+      "line-opacity": 1,
+    },
+  });
 }
