@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { partidos } from "./estilosMapa";
+  import { nombrePartido } from "./estilosMapa";
 
   type ResultadosMunicipio = Record<string, string | number | null | undefined>;
 
@@ -66,8 +66,9 @@
         return {
           id,
           nombre:
-            partidos.find((partido) => partido.id === id)?.nombre ??
-            id.replace(/_/g, " ").toUpperCase(),
+            id === "sumar_ecp"
+              ? "Front Ampli / Sumar"
+              : nombrePartido(id, 2026),
           votos2023: numero(datos2023?.[campo]),
           votos2026: numero(datos2026?.[campo]),
           por2023: numero(datos2023?.[`por_${id}`]),
@@ -83,8 +84,9 @@
       )
       .sort(
         (a, b) =>
+          (b.votos2026 ?? 0) - (a.votos2026 ?? 0) ||
           (b.votos2023 ?? 0) - (a.votos2023 ?? 0) ||
-          (b.votos2026 ?? 0) - (a.votos2026 ?? 0),
+          a.nombre.localeCompare(b.nombre, "ca"),
       );
   });
 
@@ -138,45 +140,51 @@
 >
   <div class="cabecera-tooltip">
     <strong>{tooltip.municipio}</strong>
-    <button type="button" class="cerrar" onclick={alCerrar}> Tanca </button>
+    <button type="button" class="cerrar" onclick={alCerrar}>Tanca</button>
   </div>
 
   <table>
     <thead>
       <tr>
         <th scope="col">Candidatura</th>
-        <th scope="col">2023</th>
         <th scope="col">2026</th>
+        <th scope="col">2023</th>
       </tr>
     </thead>
+
     <tbody>
       {#each filas as fila (fila.id)}
         <tr class:vox={fila.id === "vox"}>
           <th scope="row">{fila.nombre}</th>
-          <td
-            class:ganadora={!modoVox && fila.id === datos2023?.partido_ganador}
-          >
-            {mostrarVoto(fila.votos2023, fila.por2023)}
-          </td>
+
           <td
             class:ganadora={!modoVox && fila.id === datos2026?.partido_ganador}
           >
             {mostrarVoto(fila.votos2026, fila.por2026)}
           </td>
+
+          <td
+            class:ganadora={!modoVox && fila.id === datos2023?.partido_ganador}
+          >
+            {mostrarVoto(fila.votos2023, fila.por2023)}
+          </td>
         </tr>
       {/each}
+
       <tr class="abstencion">
         <th scope="row">Abstenció</th>
-        <td>
-          {mostrarAbstencion(
-            numero(datos2023?.abstencion),
-            numero(datos2023?.abstencion_por),
-          )}
-        </td>
+
         <td>
           {mostrarAbstencion(
             numero(datos2026?.abstencion),
             numero(datos2026?.abstencion_por),
+          )}
+        </td>
+
+        <td>
+          {mostrarAbstencion(
+            numero(datos2023?.abstencion),
+            numero(datos2023?.abstencion_por),
           )}
         </td>
       </tr>

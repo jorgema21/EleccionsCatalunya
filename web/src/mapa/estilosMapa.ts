@@ -87,3 +87,14 @@ export function pinturaVoxFiltrada(
     ],
   };
 }
+
+export function nombrePartido(id: string, ano: number): string {
+  if (id === "sumar_ecp") {
+    return ano === 2026 ? "Front Ampli" : "Sumar";
+  }
+
+  return (
+    partidos.find((partido) => partido.id === id)?.nombre ??
+    id.replace(/_/g, " ").toUpperCase()
+  );
+}

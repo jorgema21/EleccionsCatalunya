@@ -2,17 +2,17 @@ import { LngLatBounds } from "maplibre-gl";
 import { sumarVotosPorPartido } from "./totalesCatalunya";
 import limitesUrl from "../../../data/clean/limites_municipales.geojson?url";
 import resultados2023Url from "../../../data/clean/2023/resultados_2023.json?url";
+import resultados2026RealUrl from "../../../data/clean/2026/resultados_2026.json?url";
 import resultados2026PrevioUrl from "../../../data/clean/2026/resultados_2026_previo.json?url";
 
 export { resultados2026PrevioUrl };
 
-export const anos = [2023, 2026] as const;
+export const anos = [2026, 2023] as const;
 export type Ano = (typeof anos)[number];
 
-export const resultados2026Url = resultados2026PrevioUrl;
+export const resultados2026Url = resultados2026RealUrl;
 
-export const sinRecuento2026 =
-  resultados2026Url === null || resultados2026Url === resultados2026PrevioUrl;
+export const sinRecuento2026 = false;
 
 type Punto = [number, number];
 

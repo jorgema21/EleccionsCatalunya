@@ -23,7 +23,7 @@
   const totales2023 = $derived(datos?.totales2023 ?? []);
   const totales2026 = $derived(datos?.totales2026 ?? null);
 
-  let seleccionAno = $state<Ano | "comparar">(2023);
+  let seleccionAno = $state<Ano | "comparar">(2026);
   let modoVox = $state(true);
   let tramosVoxSeleccionados = $state<number[]>([]);
   let partidosSeleccionados = $state<string[]>([]);
@@ -107,6 +107,7 @@
 
 <LeyendaMapa
   {modoVox}
+  {seleccionAno}
   {tramosVoxSeleccionados}
   {partidosSeleccionados}
   alAlternarTramo={alternarTramoVox}

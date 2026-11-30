@@ -36,7 +36,7 @@
   } = $props();
 
   const enComparacion = $derived(seleccionAno === "comparar");
-  const anoMapaPrincipal = $derived(seleccionAno === 2026 ? 2026 : 2023);
+  const anoMapaPrincipal = $derived(seleccionAno === 2023 ? 2023 : 2026);
 
   let mapaIzquierdo = $state<ReturnType<typeof MapaMunicipal>>();
   let mapaDerecho = $state<ReturnType<typeof MapaMunicipal>>();
@@ -59,7 +59,7 @@
 <div class="mapas" class:comparacion={enComparacion}>
   <section>
     {#if enComparacion}
-      <h2>2023</h2>
+      <h2>2026</h2>
     {/if}
 
     {#key enComparacion}
@@ -67,7 +67,9 @@
         {modoVox}
         {municipioBuscado}
         {tramosVoxSeleccionados}
-        {partidosSeleccionados}
+        partidosSeleccionados={seleccionAno === 2026
+          ? partidosSeleccionados.filter((id) => id !== "cup_pr")
+          : partidosSeleccionados}
         partidoDesdeBarras={partidoEnBarras}
         {datosMapa}
         ano={anoMapaPrincipal}
@@ -81,15 +83,17 @@
 
   {#if enComparacion}
     <section>
-      <h2>2026</h2>
+      <h2>2023</h2>
       <MapaMunicipal
         {modoVox}
         {municipioBuscado}
         {tramosVoxSeleccionados}
-        {partidosSeleccionados}
+        partidosSeleccionados={seleccionAno === 2026
+          ? partidosSeleccionados.filter((id) => id !== "cup_pr")
+          : partidosSeleccionados}
         partidoDesdeBarras={partidoEnBarras}
         {datosMapa}
-        ano={2026}
+        ano={2023}
         {consultarResultados}
         bind:this={mapaDerecho}
         alMover={(camara) => mapaIzquierdo?.aplicarCamara(camara)}
@@ -102,7 +106,11 @@
     <BarrasCatalunya
       {totales2023}
       {totales2026}
-      partidosSeleccionados={modoVox ? [] : partidosSeleccionados}
+      partidosSeleccionados={modoVox
+        ? []
+        : seleccionAno === 2026
+          ? partidosSeleccionados.filter((id) => id !== "cup_pr")
+          : partidosSeleccionados}
       partidoResaltado={modoVox
         ? null
         : (partidoEnBarras ?? resaltado?.partido ?? null)}
@@ -142,6 +150,12 @@
     right: 0.75rem;
     bottom: 2rem;
     width: min(22rem, calc(100% - 1.5rem));
+  }
+
+  .mapas.comparacion .barras-mapa {
+    position: static;
+    grid-column: 1 / -1;
+    width: 100%;
   }
 
   @media (max-width: 800px) {

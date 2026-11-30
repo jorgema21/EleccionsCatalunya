@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { partidos } from "./estilosMapa";
+  import { partidos, nombrePartido } from "./estilosMapa";
 
   type TotalPartido = { partido: string; votos: number };
 
@@ -34,8 +34,8 @@
   );
 
   const filas = $derived([
-    { ano: 2023, totales: totales2023 },
     { ano: 2026, totales: totales2026 },
+    { ano: 2023, totales: totales2023 },
   ]);
 
   function sumar(totales: TotalPartido[]) {
@@ -103,8 +103,7 @@
             {@const nombre =
               total.partido === "blancos"
                 ? "En blanc"
-                : (candidatura?.nombre ??
-                  total.partido.replace(/_/g, " ").toUpperCase())}
+                : nombrePartido(total.partido, ano)}
             {@const proporcion = total.votos / maximo}
 
             <button

@@ -1,8 +1,15 @@
 <script lang="ts">
-  import { partidos, tramosVox, grisCeroVox } from "./estilosMapa";
+  import type { Ano } from "./datosElecciones";
+  import {
+    partidos,
+    tramosVox,
+    grisCeroVox,
+    nombrePartido,
+  } from "./estilosMapa";
 
   let {
     modoVox,
+    seleccionAno,
     tramosVoxSeleccionados,
     partidosSeleccionados,
     alAlternarTramo,
@@ -10,12 +17,23 @@
     alAlternarPartido,
   }: {
     modoVox: boolean;
+    seleccionAno: Ano | "comparar";
     tramosVoxSeleccionados: number[];
     partidosSeleccionados: string[];
     alAlternarTramo: (desde: number) => void;
     alMostrarTotal: () => void;
     alAlternarPartido: (id: string) => void;
   } = $props();
+
+  function nombreLeyenda(id: string) {
+    if (seleccionAno === "comparar") {
+      return id === "sumar_ecp"
+        ? "Front Ampli / Sumar"
+        : nombrePartido(id, 2026);
+    }
+
+    return nombrePartido(id, seleccionAno);
+  }
 </script>
 
 <ul
@@ -63,7 +81,7 @@
       </li>
     {/if}
   {:else}
-    {#each partidos as partido (partido.id)}
+    {#each partidos.filter((partido) => seleccionAno !== 2026 || partido.id !== "cup_pr") as partido (partido.id)}
       <li>
         <button
           type="button"
@@ -76,7 +94,7 @@
             style:background-color={partido.color}
             aria-hidden="true"
           ></span>
-          {partido.nombre}
+          {nombreLeyenda(partido.id)}
         </button>
       </li>
     {/each}
