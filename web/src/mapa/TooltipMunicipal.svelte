@@ -19,10 +19,12 @@
   let {
     tooltip,
     modoVox,
+    debajo = false,
     alCerrar,
   }: {
     tooltip: DatosTooltip;
     modoVox: boolean;
+    debajo?: boolean;
     alCerrar: () => void;
   } = $props();
 
@@ -133,10 +135,15 @@
 
 <aside
   class="tooltip"
+  class:debajo
   bind:offsetWidth={anchoTooltip}
   bind:offsetHeight={altoTooltip}
-  style:left={`${posicionTooltip(tooltip.x, anchoTooltip, tooltip.anchoMapa)}px`}
-  style:top={`${posicionTooltip(tooltip.y, altoTooltip, tooltip.altoMapa)}px`}
+  style:left={debajo
+    ? undefined
+    : `${posicionTooltip(tooltip.x, anchoTooltip, tooltip.anchoMapa)}px`}
+  style:top={debajo
+    ? undefined
+    : `${posicionTooltip(tooltip.y, altoTooltip, tooltip.altoMapa)}px`}
 >
   <div class="cabecera-tooltip">
     <strong>{tooltip.municipio}</strong>
@@ -286,6 +293,30 @@
   .abstencion th,
   .abstencion td {
     padding-top: 0.6rem;
+  }
+
+  .tooltip.debajo {
+    position: static;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin-top: 0.75rem;
+    pointer-events: auto;
+    overflow-x: auto;
+  }
+
+  .tooltip.debajo .cerrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--color-texto);
+    font: inherit;
+    cursor: pointer;
   }
 
   @media (max-width: 800px) {

@@ -24,6 +24,7 @@
 
   let {
     modoVox,
+    tooltipDebajo = false,
     municipioBuscado,
     tramosVoxSeleccionados = [],
     partidosSeleccionados = [],
@@ -35,6 +36,7 @@
     consultarResultados,
   }: {
     modoVox: boolean;
+    tooltipDebajo?: boolean;
     municipioBuscado: { codigo: string; limites: LngLatBounds } | null;
     tramosVoxSeleccionados?: number[];
     partidosSeleccionados?: string[];
@@ -241,6 +243,10 @@
       bounds: limitesCatalunya,
       fitBoundsOptions: { padding: 24 },
       maxZoom: 11,
+      bearing: 0,
+      pitch: 0,
+      dragRotate: false,
+      touchPitch: false,
       cooperativeGestures: true,
       locale: {
         "CooperativeGesturesHandler.MobileHelpText":
@@ -251,6 +257,8 @@
           "Mantén premuda la tecla ⌘ per ampliar o reduir el mapa",
       },
     });
+
+    mapa.touchZoomRotate.disableRotation();
 
     let observadorTamano: ResizeObserver | undefined;
     let zoomMinimo = 0;
@@ -396,7 +404,12 @@
   ></div>
 
   {#if tooltip}
-    <TooltipMunicipal {tooltip} {modoVox} alCerrar={limpiarSeleccion} />
+    <TooltipMunicipal
+      {tooltip}
+      {modoVox}
+      debajo={tooltipDebajo}
+      alCerrar={limpiarSeleccion}
+    />
   {/if}
 </div>
 
@@ -415,6 +428,11 @@
 
   .mapa :global(.maplibregl-canvas) {
     filter: drop-shadow(0 2px 3px rgb(32 36 42 / 18%));
+  }
+
+  .mapa :global(.maplibregl-canvas-container),
+  .mapa :global(.maplibregl-canvas) {
+    cursor: default !important;
   }
 
   @media (max-width: 800px) {

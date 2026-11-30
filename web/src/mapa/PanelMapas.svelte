@@ -64,6 +64,7 @@
 
     {#key enComparacion}
       <MapaMunicipal
+      tooltipDebajo={enComparacion}
         {modoVox}
         {municipioBuscado}
         {tramosVoxSeleccionados}
@@ -85,6 +86,7 @@
     <section>
       <h2>2023</h2>
       <MapaMunicipal
+      tooltipDebajo={enComparacion}
         {modoVox}
         {municipioBuscado}
         {tramosVoxSeleccionados}
